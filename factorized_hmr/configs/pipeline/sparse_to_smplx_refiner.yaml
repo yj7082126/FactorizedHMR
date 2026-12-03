@@ -1,0 +1,29 @@
+_target_: factorized_hmr.pipeline.sparse_to_smplx_pipeline.SparseToSmplxRefinerPipeline
+
+refiner: ${refiner}
+
+args:
+  endecoder_opt: ${endecoder}
+
+  # During training, target vertices are computed from the full SMPL-X target.
+  # Stage-1 params are a separate initialization, with unknown/non-torso body
+  # joints zeroed when fix_stage1=True.
+  stage1_param_key: smpl_params_c
+  zero_unknown_body_pose: true
+  detach_stage1: true
+  target_vertex_noise_std: 0.0
+
+  sparse_loss_beta: 0.02
+  pose_loss_beta: 0.02
+  joint_loss_beta: 0.02
+  reproj_z_thr: 0.3
+
+  weights:
+    sparse_vertex: 1.0
+    pose_unknown: 1.0
+    pose_reg: 0.001
+    temporal_pose: 0.01
+    temporal_vertices: 0.001
+    coco17_cr: 0.0
+    coco17_c: 0.0
+    coco17_proj: 0.0

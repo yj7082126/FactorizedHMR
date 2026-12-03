@@ -1,0 +1,4 @@
+emdb2_fliptest:
+  _target_: factorized_hmr.datasets.emdb.emdb_motion_test.EmdbSmplFullSeqDataset
+  split: 2
+  flip_test: true

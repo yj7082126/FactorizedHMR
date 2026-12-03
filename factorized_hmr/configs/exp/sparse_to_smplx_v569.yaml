@@ -1,0 +1,73 @@
+# @package _global_
+defaults:
+  - override /data: mocap/inpaint_trainX_testY
+  - override /model: sparse_to_smplx_refiner
+  - override /pipeline: sparse_to_smplx_refiner
+  - override /refiner: sparse_to_smplx_refiner
+  - override /endecoder: v1_inpaint_v569_bedlam_cam
+  - override /optimizer: adamw_2e-4
+  - override /scheduler: epoch_half_200_350
+  - override /train_datasets:
+      - bedlam_inpaint
+      - h36m_inpaint
+      - 3dpw_inpaint
+  - override /test_datasets:
+      - emdb1_inpaint
+      - emdb2_inpaint
+      - 3dpw_inpaint
+  - override /callbacks:
+      - ckpt_saver/every10000s_top100
+      - prog_bar/prog_reporter_ed1
+      - train_speed_timer/base
+      - lr_monitor/pl
+      - metric/metric_3dpw
+      - vis/vis_sparse_to_smplx
+  - _self_
+
+exp_name_base: ${hydra:runtime.choices.exp}
+exp_name_var: ""
+exp_name: ${exp_name_base}_${exp_name_var}
+data_name: sparse_to_smplx_v569
+
+target_mode: v569
+fix_stage1: true
+torso_joint_idx: [0, 1, 2, 5, 8, 11, 12, 13]
+
+data:
+  loader_opts:
+    train:
+      batch_size: 32
+      num_workers: 8
+    val:
+      batch_size: 1
+      num_workers: 1
+
+pipeline:
+  args:
+    weights:
+      sparse_vertex: 1.0
+      pose_unknown: 1.0
+      pose_reg: 0.001
+      temporal_pose: 0.01
+      temporal_vertices: 0.001
+      # COCO17 losses induced by the 132 support vertices in V569.
+      v569_coco17_cr: 1.0
+      v569_coco17_c: 0.1
+      coco17_proj: 0.0
+
+pl_trainer:
+  precision: 16-mixed
+  log_every_n_steps: 10
+  gradient_clip_val: 0.5
+  max_epochs: 500
+  check_val_every_n_epoch: 10
+  devices: 4
+  strategy: ddp
+  
+logger:
+  _target_: pytorch_lightning.loggers.TensorBoardLogger
+  save_dir: ${output_dir}
+  name: ""
+  version: "tb"
+
+use_wandb: false

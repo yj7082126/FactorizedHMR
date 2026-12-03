@@ -1,0 +1,18 @@
+sampler: euler
+train_timestep_respacing: ""
+test_timestep_respacing: "50"
+gen_only_test_timestep_respacing: "50"
+default_sampling_steps: 50
+schedule_sampler_type: uniform
+
+# Flow-matching process settings.
+train_num_steps: 1000
+time_scaling: 1000.0
+time_eps: 1.0e-5
+
+# ODE sampler settings for generation.
+ode_solver: euler
+ode_step_size: null
+
+# Kept for compatibility with existing network wrappers.
+guidance_param: 1.0

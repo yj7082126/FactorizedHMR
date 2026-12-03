@@ -1,0 +1,39 @@
+# @package _global_
+defaults:
+  # Diffusion schedule — sets global model_cfg.diffusion (merged into network config)
+  - /diffusion@model_cfg.diffusion: ddim
+  - override /data: mocap/inpaint_testY
+  - override /model: inpaint
+  - override /network: inpaint_diffusion
+  - override /pipeline: inpaint
+  - override /endecoder: v1_inpaint_amass_local_bedlam_cam
+  - override /optimizer: adamw_2e-4
+  - override /scheduler: epoch_half_200_350
+  - override /test_datasets:
+      - emdb1_inpaint
+      - emdb2_inpaint
+      # - rich_inpaint
+      - 3dpw_inpaint
+  - override /callbacks:
+      - metric/metric_emdb1
+      - metric/metric_emdb2
+      - metric/metric_rich
+      - metric/metric_3dpw
+  - _self_
+
+task: test
+data_name: test_mocap
+ckpt_path: ??? # will not override previous setting if already set
+
+exp_name_base: ${hydra:runtime.choices.exp}
+
+# lightning utilities
+pl_trainer:
+  devices: 1
+logger:
+    _target_: pytorch_lightning.loggers.TensorBoardLogger
+    save_dir: ${output_dir} # /save_dir/name/version/sub_dir
+    name: ""
+    version: "tb" # merge name and version
+
+use_wandb: False

@@ -1,0 +1,13 @@
+_target_: factorized_hmr.network.sparse_to_smplx.Stage1AnchoredSparseToSmplxRefiner
+
+target_mode: ${oc.select:target_mode,v437}
+fixed_body_joint_idx: ${oc.select:torso_joint_idx,[0, 1, 2, 5, 8, 11, 12, 13]}
+fix_stage1: ${oc.select:fix_stage1,true}
+
+num_stages: 3
+hidden_dim: 1024
+num_layers: 3
+dropout: 0.0
+update_scale: 0.05
+align: true
+align_body_joint_idx: [11, 14]

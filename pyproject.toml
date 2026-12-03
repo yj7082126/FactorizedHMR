@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factorized-hmr"
+version = "0.1.0"
+description = "FactorizedHMR video human mesh recovery"
+requires-python = ">=3.10,<3.11"
+
+# CUDA-specific, tested inference dependencies are in requirements.txt.
+# Install those first, then install this package with --no-deps.
+
+[tool.setuptools.packages.find]
+include = ["factorized_hmr*"]
+
+[tool.setuptools.package-data]
+factorized_hmr = ["**/*.yaml", "**/*.yml", "**/*.json", "**/*.npy", "**/*.npz", "**/*.pt", "**/*.pth", "**/*.txt"]

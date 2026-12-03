@@ -1,0 +1,26 @@
+_target_: factorized_hmr.network.genmo_fm.InpaintGENMOFM
+
+args: ${pipeline.args}
+latent_dim: ${.model_cfg.denoiser.latent_dim}
+
+model_cfg:
+  diffusion: ${model_cfg.diffusion}
+  torso_joint_idx: ${oc.select:torso_joint_idx}
+
+  denoiser:
+    _target_: factorized_hmr.network.inpaint_denoiser.InpaintDenoiserRoPE
+
+    body_pose_dim: 1707
+    joint_pos_dim: 0
+    output_dim: 1707
+    static_conf_dim: 0
+    pred_cam_dim: 0
+
+    latent_dim: 512
+    num_layers: 12
+    num_heads: 8
+    mlp_ratio: 4.0
+    dropout: 0.1
+    max_len: 120
+
+    joint_id_emb: false

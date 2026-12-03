@@ -1,0 +1,63 @@
+# @package _global_
+defaults:
+  - /diffusion@model_cfg.diffusion: flow_matching
+  - override /data: mocap/inpaint_trainX_testY
+  - override /model: inpaint_full
+  - override /network: inpaint_v437_fm
+  - override /pipeline: inpaint_v437
+  - override /endecoder: v1_inpaint_v437_bedlam_cam
+  - override /optimizer: adamw_2e-4
+  - override /scheduler: epoch_half_200_350
+  - override /train_datasets:
+      - bedlam_inpaint
+      - h36m_inpaint
+      - 3dpw_inpaint
+  - override /test_datasets:
+      - emdb1_inpaint
+      - emdb2_inpaint
+      - 3dpw_inpaint
+  - override /callbacks:
+      - ckpt_saver/every10000s_top100
+      - prog_bar/prog_reporter_ed1
+      - train_speed_timer/base
+      - lr_monitor/pl
+  - _self_
+
+exp_name_base: ${hydra:runtime.choices.exp}
+exp_name_var: ""
+exp_name: ${exp_name_base}_${exp_name_var}
+data_name: inpaint_v437
+
+torso_joint_idx: [0, 1, 2, 5, 8, 11, 12, 13]
+joint_pos_dim: 0
+output_dim: 1311
+
+model_cfg:
+  diffusion:
+    v437_source_noise_std: 0.45
+    v437_center_source_noise: true
+
+in_attr:
+  - f_cliffcam
+  - given_poses
+  - obs_rays
+  - f_imgseq
+  - f_cam_angvel
+  - f_cam_t_vel
+
+pl_trainer:
+  precision: 16-mixed
+  log_every_n_steps: 10
+  gradient_clip_val: 0.5
+  max_epochs: 500
+  check_val_every_n_epoch: 10
+  devices: 2
+  strategy: ddp_find_unused_parameters_true
+
+logger:
+  _target_: pytorch_lightning.loggers.TensorBoardLogger
+  save_dir: ${output_dir}
+  name: ""
+  version: "tb"
+
+use_wandb: false

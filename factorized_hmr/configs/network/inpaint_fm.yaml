@@ -1,0 +1,40 @@
+_target_: factorized_hmr.network.genmo_fm.InpaintGENMOFM
+
+# args is the parent pipeline's args dict (passed through by InpaintPipeline)
+args: ${pipeline.args}
+
+# latent_dim exposed at network level so FlowBodyCompleter can read it via
+# self.pipeline.args_denoiser3d.get("latent_dim", 512)
+latent_dim: ${.model_cfg.denoiser.latent_dim}
+
+model_cfg:
+  # flow-matching settings — resolved from global model_cfg.diffusion
+  diffusion: ${model_cfg.diffusion}
+  torso_joint_idx: ${oc.select:torso_joint_idx}
+
+  denoiser:
+    _target_: factorized_hmr.network.inpaint_denoiser.InpaintDenoiserRoPE
+
+    # input / output dims
+    # Over-parameterized target (RoHM-style): xt = [body_pose_r6d | joint_positions_3d]
+    # Set joint_pos_dim: 0 to revert to rotation-only (backward-compatible).
+    body_pose_dim: 126
+    joint_pos_dim: ${oc.select:joint_pos_dim,63}
+    output_dim: ${oc.select:output_dim,189}
+    static_conf_dim: 6
+
+    # transformer
+    latent_dim: 512
+    num_layers: 12
+    num_heads: 8
+    mlp_ratio: 4.0
+    dropout: 0.1
+    max_len: 120
+    pred_cam_dim: 3
+
+    # Per-joint kinematic identity embedding (MotionBERT / INT_HMR pattern).
+    # Learnable (xt_dim,) bias added element-wise to xt before add_cond_linear.
+    # Helps the denoiser distinguish joints with similar rotation distributions
+    # (e.g. left vs right shoulder). Zero-init → no-op at step 0; backward-compatible.
+    joint_id_emb: true
+    joint_id_emb_version: version2

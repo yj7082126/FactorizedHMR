@@ -1,0 +1,17 @@
+_target_: factorized_hmr.pipeline.inpaint_pipeline.InpaintV437Pipeline
+
+args_denoiser3d: ${network}
+
+args:
+  endecoder_opt: ${endecoder}
+
+  in_attr: ${oc.select:in_attr,[obs,obs_rays,f_cliffcam,f_imgseq,f_cam_angvel]}
+  use_cfg_sampler_for_gen: true
+
+  weights:
+    simple: 1.0
+    v437_cr: 1.0
+    verts2d: 0.0
+
+  static_conf:
+    vel_thr: 0.15

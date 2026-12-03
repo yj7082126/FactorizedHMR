@@ -1,0 +1,6 @@
+emdb1_inpaint:
+  _target_: factorized_hmr.datasets.emdb.emdb_motion_test.EmdbSmplFullSeqDataset
+  split: 1
+  flip_test: False
+  add_inpaint: True
+  torso_joint_idx: ${oc.select:torso_joint_idx,null}

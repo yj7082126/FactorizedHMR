@@ -1,0 +1,66 @@
+# @package _global_
+defaults:
+  - /diffusion@model_cfg.diffusion: flow_matching
+  - override /data: mocap/inpaint_trainX_testY
+  - override /model: inpaint_full
+  - override /network: inpaint_fm
+  - override /pipeline: inpaint_full
+  - override /endecoder: v1_inpaint_full_amass_local_bedlam_cam
+  - override /optimizer: adamw_inpaint_v3
+  - override /scheduler: warmup_cosine_25_500
+  - override /train_datasets:
+      - amass_train_inpaint
+      - bedlam_inpaint
+      - h36m_inpaint
+      - 3dpw_inpaint
+  - override /test_datasets:
+      - emdb1_inpaint
+      - emdb2_inpaint
+      - 3dpw_inpaint
+      - rich_inpaint
+  - override /callbacks:
+      - ckpt_saver/every10000s_top100
+      - prog_bar/prog_reporter_ed1
+      - train_speed_timer/base
+      - lr_monitor/pl
+      - metric/metric_emdb1
+      - metric/metric_emdb2
+      - metric/metric_rich
+      - metric/metric_3dpw
+      # - vis/vis_inpaint
+  - _self_
+
+exp_name_base: ${hydra:runtime.choices.exp}
+exp_name_var: ""
+exp_name: ${exp_name_base}_${exp_name_var}
+data_name: inpaint_mixed_v3
+
+torso_joint_idx: [0, 1, 2, 5, 8, 11, 12, 13]
+joint_pos_dim: 63
+output_dim: 214
+add_known_elements: 
+  - global_orient_c
+in_attr:
+  - f_cliffcam
+  - given_poses
+  - obs_rays
+  - f_imgseq
+  - f_cam_angvel
+  - f_cam_t_vel
+  
+pl_trainer:
+  precision: 16-mixed
+  log_every_n_steps: 10
+  gradient_clip_val: 0.5
+  max_epochs: 500
+  check_val_every_n_epoch: 5
+  devices: 2
+  strategy: ddp_find_unused_parameters_true
+
+logger:
+  _target_: pytorch_lightning.loggers.TensorBoardLogger
+  save_dir: ${output_dir}
+  name: ""
+  version: "tb"
+
+use_wandb: False

@@ -1,0 +1,34 @@
+_target_: factorized_hmr.network.genmo_diffusion.InpaintGENMODiffusion
+
+# args is the parent pipeline's args dict (passed through by InpaintPipeline)
+args: ${pipeline.args}
+
+# latent_dim exposed at network level so FlowBodyCompleter can read it via
+# self.pipeline.args_denoiser3d.get("latent_dim", 512)
+latent_dim: ${.model_cfg.denoiser.latent_dim}
+
+model_cfg:
+  diffusion: ${model_cfg.diffusion}
+  torso_joint_idx: ${oc.select:torso_joint_idx,null}
+
+  denoiser:
+    _target_: factorized_hmr.network.inpaint_denoiser.InpaintDenoiserRoPE
+
+    body_pose_dim: ${eval:'6 * ${oc.select:num_torso_joints,4}'}
+    joint_pos_dim: ${oc.select:joint_pos_dim,${eval:'3 * ${oc.select:num_torso_joints,4}'}}
+    output_dim: ${oc.select:output_dim,${eval:'9 * ${oc.select:num_torso_joints,4} + 25'}}
+    static_conf_dim: 0
+
+    latent_dim: 512
+    num_layers: 12
+    num_heads: 8
+    mlp_ratio: 4.0
+    dropout: 0.1
+    max_len: 120
+    pred_cam_dim: 3
+
+    soft_inpaint: false
+    T_max: 1000
+
+    joint_id_emb: true
+    joint_id_emb_version: version2

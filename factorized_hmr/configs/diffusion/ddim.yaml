@@ -1,0 +1,15 @@
+sampler: ddim
+predict_xstart: true
+train_timestep_respacing: ""
+test_timestep_respacing: "50"
+schedule_sampler_type: uniform
+noise_schedule: cosine
+sigma_small: true
+guidance_param: 1.0
+ddim_eta: 0.0
+
+# Optional per-representation noise scales for inpainting-style mixed targets.
+# Defaults keep backward-compatible behavior: if unset, all slices use the same scale.
+rot_noise_scale: 1.0
+pos_noise_scale: 0.5
+cam_noise_scale: ${.rot_noise_scale}

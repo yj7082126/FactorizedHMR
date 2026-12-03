@@ -1,0 +1,24 @@
+_target_: factorized_hmr.pipeline.gvhmr_pipeline.GvhmrTorsoPipeline
+args_denoiser3d: ${network}
+args:
+  endecoder_opt: ${endecoder}
+  normalize_cam_angvel: True
+  in_attr: ${oc.select:in_attr,null}
+  weights:
+    simple: 1.
+    cam_beta: 1.
+    transl_c: 2.
+    cr_j3d: 500.
+    j2d: 500.
+    cr_verts: 500.
+    verts2d: 500.
+    transl_w: 0.
+    static_conf_bce: 0.
+    proj_direct: 1.
+
+    loss_schedule:
+      proj_direct:
+        start_epoch: 10
+        start_weight: 1
+        end_epoch: 100
+        end_weight: 25

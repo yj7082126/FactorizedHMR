@@ -1,0 +1,4 @@
+rich_inpaint:
+  _target_: factorized_hmr.datasets.rich.rich_motion_test.RichSmplFullSeqDataset
+  add_inpaint: True
+  torso_joint_idx: ${oc.select:torso_joint_idx,null}

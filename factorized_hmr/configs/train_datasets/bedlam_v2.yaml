@@ -1,0 +1,2 @@
+bedlam_v2:
+  _target_: factorized_hmr.datasets.bedlam.bedlam.BedlamDatasetV2

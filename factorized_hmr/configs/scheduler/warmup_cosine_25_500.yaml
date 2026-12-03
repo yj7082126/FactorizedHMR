@@ -1,0 +1,7 @@
+scheduler:
+  _target_: factorized_hmr.utils.lr_scheduler.WarmupCosineLR
+  warmup_epochs: 25
+  max_epochs: 500
+  min_lr_ratio: 0.01
+interval: epoch
+frequency: 1

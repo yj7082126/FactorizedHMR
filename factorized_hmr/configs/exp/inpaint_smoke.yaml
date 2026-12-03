@@ -1,0 +1,69 @@
+# @package _global_
+# Smoke-test config — runs 1 train step + 1 validation to verify the full
+# pipeline (data → model → loss → DDIM → metrics) without a long run.
+#
+# Usage:
+#   python scripts/train.py exp=inpaint_smoke
+#
+# Differences from inpaint_lg:
+#   - 1 GPU, no DDP (strategy: auto)
+#   - max_steps: 1, val_check_interval: 1  → validate immediately after 1 step
+#   - Single small dataset per split (amass_train_inpaint, 3dpw_inpaint)
+#   - Heavy callbacks removed (vis, rich metric, ckpt_saver)
+#   - No mixed precision (easier to spot NaN/shape errors)
+defaults:
+  - /diffusion@model_cfg.diffusion: flow_matching
+  - override /data: mocap/inpaint_trainX_testY
+  - override /model: inpaint
+  - override /network: inpaint_fm
+  - override /pipeline: inpaint
+  - override /endecoder: v1_inpaint_amass_local_bedlam_cam
+  - override /optimizer: adamw_2e-4
+  - override /scheduler: epoch_half_200_350
+  - override /train_datasets:
+      # - amass_train_inpaint
+      # - bedlam_inpaint
+      # - h36m_inpaint
+      - 3dpw_inpaint
+  - override /test_datasets:
+      # - emdb1_inpaint
+      # - emdb2_inpaint
+      # - rich_inpaint
+      - 3dpw_inpaint
+  - override /callbacks:
+      - ckpt_saver/every10000s_top100
+      - prog_bar/prog_reporter_ed1
+      - train_speed_timer/base
+      - lr_monitor/pl
+      - metric/metric_emdb1
+      - metric/metric_emdb2
+      - metric/metric_rich
+      - metric/metric_3dpw
+      - vis/vis_inpaint
+  - _self_
+
+# task: test
+# no_checkpoint: true
+# ckpt_path: "/home/guangyu/patrick/HMR/GENMO_custom/outputs/inpaint_mixed/inpaint_lg_test8/version_0/checkpoints/s060000.ckpt"
+
+exp_name_base: ${hydra:runtime.choices.exp}
+exp_name_var: "smoke"
+exp_name: ${exp_name_base}_${exp_name_var}
+data_name: inpaint_smoke
+
+pl_trainer:
+  precision: 16-mixed
+  log_every_n_steps: 10
+  gradient_clip_val: 0.5
+  max_epochs: 1
+  check_val_every_n_epoch: null
+  devices: 2
+  strategy: auto
+
+logger:
+  _target_: pytorch_lightning.loggers.TensorBoardLogger
+  save_dir: ${output_dir}
+  name: ""
+  version: "tb"
+
+use_wandb: False

@@ -1,0 +1,9 @@
+_target_: factorized_hmr.body_completion.SparseToSmplxRefinerModel
+
+pipeline: ${pipeline}
+optimizer: ${optimizer}
+scheduler: ${scheduler}
+
+model_cfg:
+  train_modes: ["sparse_to_smplx"]
+  use_smplx21_keypoints: false

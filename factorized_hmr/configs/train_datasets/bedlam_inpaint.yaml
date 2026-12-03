@@ -1,0 +1,9 @@
+bedlam_inpaint:
+  _target_: factorized_hmr.datasets.bedlam.bedlam.BedlamDatasetV2
+  mid_indices:
+    - all60
+    - maxspan60
+  lazy_load: True
+  random1024: False
+  add_inpaint: True
+  torso_joint_idx: ${oc.select:torso_joint_idx,null}

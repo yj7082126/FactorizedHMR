@@ -1,0 +1,17 @@
+_target_: factorized_hmr.pipeline.inpaint_pipeline.InpaintTorsoPipeline
+
+args_denoiser3d: ${network}
+use_structured_q_sampler: false
+
+args:
+  endecoder_opt: ${endecoder}
+
+  in_attr: ${oc.select:in_attr,[obs,obs_rays,f_cliffcam,f_imgseq,f_cam_angvel]}
+
+  weights:
+    simple: 1.0
+    cam_beta: 2.0
+    transl_c: 1.0
+    transl_w: 2.0
+    temporal_smoothness: 0.0
+    consistency: 0.0

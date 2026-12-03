@@ -1,0 +1,4 @@
+_target_: factorized_hmr.network.endecoder.EnDecoder
+stats_name: INPAINT_V569
+encode_type: inpainting_v569
+torso_joint_idx: ${oc.select:torso_joint_idx,[0, 1, 2, 5, 8, 11, 12, 13]}

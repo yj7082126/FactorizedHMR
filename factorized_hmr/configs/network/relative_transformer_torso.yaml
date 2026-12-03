@@ -1,0 +1,6 @@
+_target_: factorized_hmr.network.gvhmr.relative_transformer.NetworkEncoderRoPE
+output_dim: ${eval:'6 * ${oc.select:num_torso_joints,4} + ${.beta_tail_dim}'}
+pred_cam_dim: 3
+static_conf_dim: 0
+avgbeta: true
+beta_tail_dim: ${.beta_tail_dim}

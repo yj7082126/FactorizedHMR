@@ -1,0 +1,6 @@
+_target_: factorized_hmr.torso_anchor.TorsoAnchorRegressor
+
+pipeline: ${pipeline}
+optimizer: ${optimizer}
+scheduler_cfg: ${scheduler}
+

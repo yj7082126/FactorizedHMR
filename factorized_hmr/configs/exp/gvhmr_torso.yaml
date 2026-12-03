@@ -1,0 +1,67 @@
+# @package _global_
+defaults:
+  - override /data: mocap/inpaint_trainX_testY
+  - override /model: gvhmr
+  - override /network: relative_transformer_torso
+  - override /pipeline: gvhmr_torso
+  - override /endecoder: v1_gvhmr_torso_amass_local_bedlam_cam
+  - override /optimizer: adamw_inpaint_v3
+  - override /scheduler: warmup_cosine_25_500
+  - override /train_datasets:
+      - amass_train_inpaint
+      - bedlam_inpaint
+      - h36m_inpaint
+      - 3dpw_inpaint
+      - synth_uni3c_aligned_v1
+  - override /test_datasets:
+      - emdb1_inpaint
+      - emdb2_inpaint
+      - 3dpw_inpaint
+      - rich_inpaint
+  - override /callbacks:
+      - ckpt_saver/every10000s_top100
+      - prog_bar/prog_reporter_ed1
+      - train_speed_timer/base
+      - lr_monitor/pl
+      - metric/metric_rich
+      - metric/metric_emdb1
+      - metric/metric_emdb2
+      - metric/metric_3dpw
+      # - vis/vis_inpaint
+  - _self_
+
+exp_name_base: ${hydra:runtime.choices.exp}
+exp_name_var: ""
+exp_name: ${exp_name_base}_${exp_name_var}
+data_name: gvhmr_torsoonly
+
+multicond_args: null
+torso_joint_idx: [0, 1, 2, 3, 4, 5, 8, 11, 12, 13, 15, 16]
+num_torso_joints: ${eval:'len(${torso_joint_idx})'}
+beta_tail_dim: 16
+output_dim: ${eval:'6 * ${num_torso_joints} + ${oc.select:beta_tail_dim,25}'}
+network:
+  beta_tail_dim: ${beta_tail_dim}
+in_attr:
+  - f_cliffcam
+  - obs_rays
+  - f_imgseq
+  - f_cam_angvel
+  - f_cam_t_vel
+  
+pl_trainer:
+  precision: 16-mixed
+  log_every_n_steps: 10
+  gradient_clip_val: 0.5
+  max_epochs: 500
+  check_val_every_n_epoch: 10
+  devices: 2
+  strategy: ddp_find_unused_parameters_true
+
+logger:
+  _target_: pytorch_lightning.loggers.TensorBoardLogger
+  save_dir: ${output_dir}
+  name: ""
+  version: "tb"
+
+use_wandb: False

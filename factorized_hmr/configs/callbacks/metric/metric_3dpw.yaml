@@ -1,0 +1,2 @@
+metric_3dpw:
+  _target_: factorized_hmr.callbacks.metric.metric_3dpw.MetricMocap

@@ -1,0 +1,52 @@
+# @package _global_
+defaults:
+  - override /data: mocap/inpaint_trainX_testY
+  - override /model: gvhmr
+  - override /network: relative_transformer
+  - override /pipeline: gvhmr
+  - override /endecoder: v1_amass_local_bedlam_cam
+  - override /optimizer: adamw_2e-4
+  - override /scheduler: epoch_half_200_350
+  - override /train_datasets:
+      - amass_train_inpaint
+      - bedlam_inpaint
+      - h36m_inpaint
+      - 3dpw_inpaint
+  - override /test_datasets:
+      - emdb1_inpaint
+      - emdb2_inpaint
+      - 3dpw_inpaint
+  - override /callbacks:
+      - ckpt_saver/every10000s_top100
+      - prog_bar/prog_reporter_ed1
+      - train_speed_timer/base
+      - lr_monitor/pl
+      - metric/metric_emdb1
+      - metric/metric_emdb2
+      - metric/metric_rich
+      - metric/metric_3dpw
+  - _self_
+
+exp_name_base: ${hydra:runtime.choices.exp}
+exp_name_var: ""
+exp_name: ${exp_name_base}_${exp_name_var}
+data_name: gvhmr_mixed
+
+multicond_args: null
+
+pl_trainer:
+  precision: 16-mixed
+  log_every_n_steps: 10
+  gradient_clip_val: 0.5
+  max_epochs: 500
+  check_val_every_n_epoch: 1
+  devices: 2
+  strategy: ddp_find_unused_parameters_true
+
+logger:
+  _target_: pytorch_lightning.loggers.TensorBoardLogger
+  save_dir: ${output_dir}
+  name: ""
+  version: "tb"
+
+use_wandb: False

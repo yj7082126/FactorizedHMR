@@ -1,0 +1,7 @@
+_target_: factorized_hmr.network.endecoder.EnDecoder
+stats_name: INPAINT_V2
+encode_type: inpainting_torso
+torso_joint_idx: ${oc.select:torso_joint_idx,[2, 5, 8, 11]}
+add_known_elements: ${oc.select:add_known_elements,[]}
+joint_pos_dim: ${oc.select:joint_pos_dim,${eval:'3 * ${oc.select:num_torso_joints,4}'}}
+joint_pos_space: camera

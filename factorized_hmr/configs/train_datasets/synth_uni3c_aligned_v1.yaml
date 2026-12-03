@@ -1,0 +1,2 @@
+synth_uni3c_aligned_v1:
+  _target_: factorized_hmr.datasets.imgfeat_motion.uni3c_aligned.Uni3CAlignedDatasetV1

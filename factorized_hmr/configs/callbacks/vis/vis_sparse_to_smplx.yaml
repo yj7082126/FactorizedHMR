@@ -1,0 +1,5 @@
+_target_: factorized_hmr.callbacks.vis.vis_sparse_to_smplx.VisSparseToSmplxCallback
+save_dir: vis_sparse_to_smplx
+frame_indices: [0, 10, 20, 30]
+vis_every_n_val: 1
+point_radius: 2

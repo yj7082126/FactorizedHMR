@@ -1,0 +1,29 @@
+_target_: factorized_hmr.pipeline.inpaint_pipeline.InpaintV437Pipeline
+
+args_denoiser3d: ${network}
+
+args:
+  endecoder_opt: ${endecoder}
+
+  in_attr: ${oc.select:in_attr,[obs,obs_rays,f_cliffcam,f_imgseq,f_cam_angvel]}
+  use_cfg_sampler_for_gen: true
+
+  weights:
+    simple: 1.0
+    v569_cr: 1.0
+    v132_cr: 5.0
+    proj_direct: 1.0
+    verts2d: 0.0
+
+  # COCO17 limb joints: shoulders, elbows, wrists, knees, ankles.
+  proj_direct_joint_idx: [5, 6, 7, 8, 9, 10, 13, 14, 15, 16]
+
+  loss_schedule:
+    proj_direct:
+      start_epoch: 10
+      start_weight: 0.01
+      end_epoch: 100
+      end_weight: 2
+
+  static_conf:
+    vel_thr: 0.15

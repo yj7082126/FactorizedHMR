@@ -1,0 +1,45 @@
+_target_: factorized_hmr.network.genmo_diffusion.InpaintGENMODiffusion
+
+# args is the parent pipeline's args dict (passed through by InpaintPipeline)
+args: ${pipeline.args}
+
+# latent_dim exposed at network level so FlowBodyCompleter can read it via
+# self.pipeline.args_denoiser3d.get("latent_dim", 512)
+latent_dim: ${.model_cfg.denoiser.latent_dim}
+
+model_cfg:
+  # diffusion schedule — resolved from global model_cfg.diffusion (set by ddim.yaml)
+  diffusion: ${model_cfg.diffusion}
+  torso_joint_idx: ${oc.select:torso_joint_idx,null}
+
+  denoiser:
+    _target_: factorized_hmr.network.inpaint_denoiser.InpaintDenoiserRoPE
+
+    # input / output dims
+    # Over-parameterized target (RoHM-style): xt = [body_pose_r6d | joint_positions_3d]
+    # Set joint_pos_dim: 0 to revert to rotation-only (backward-compatible).
+    body_pose_dim: 126    # 21 joints × 6D rotation — always the first slice of xt
+    joint_pos_dim: ${oc.select:joint_pos_dim,63}     # 21 joints × 3D position appended after rotations
+    output_dim: ${oc.select:output_dim,189}       # must equal body_pose_dim + joint_pos_dim
+    static_conf_dim: 6    # L_Ankle, L_foot, R_Ankle, R_foot, L_wrist, R_wrist
+
+    # transformer
+    latent_dim: 512
+    num_layers: 12
+    num_heads: 8
+    mlp_ratio: 4.0
+    dropout: 0.1
+    max_len: 120
+    pred_cam_dim: 3
+
+    # Soft inpainting (COIN §3.3): w(t)=t/(T_max-1), blends known joints in
+    # gradually so boundary joints aren't hard-forced at low noise.
+    soft_inpaint: false
+    T_max: 1000    # must match diffusion num_timesteps (cosine schedule default)
+
+    # Per-joint kinematic identity embedding (MotionBERT / INT_HMR pattern).
+    # Learnable (xt_dim,) bias added element-wise to xt before add_cond_linear.
+    # Helps the denoiser distinguish joints with similar rotation distributions
+    # (e.g. left vs right shoulder). Zero-init → no-op at step 0; backward-compatible.
+    joint_id_emb: true
+    joint_id_emb_version: version2

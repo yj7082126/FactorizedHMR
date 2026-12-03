@@ -1,0 +1,7 @@
+3dpw_inpaint:
+  _target_: factorized_hmr.datasets.threedpw.threedpw_motion_test.ThreedpwSmplFullSeqDataset
+  flip_test: false
+  skip_invalid: false
+  use_tvec: True
+  add_inpaint: True
+  torso_joint_idx: ${oc.select:torso_joint_idx,null}

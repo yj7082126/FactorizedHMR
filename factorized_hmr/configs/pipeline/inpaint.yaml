@@ -1,0 +1,40 @@
+_target_: factorized_hmr.pipeline.genmo_pipeline.InpaintPipeline
+
+# network config is the denoiser3d (InpaintGENMODiffusion + InpaintDenoiserRoPE)
+args_denoiser3d: ${network}
+
+args:
+  # endecoder for static_gt FK and decode (same as GENMO)
+  endecoder_opt: ${endecoder}
+
+  # Condition keys — mirrors dual_mode.yaml in_attr pattern.
+  # FlowBodyCompleter.__init__ loops this to instantiate embedders.
+  in_attr: ${oc.select:in_attr,[obs,obs_rays,f_cliffcam,f_imgseq,f_cam_angvel]}
+  
+  # Whether to use structured Q-sampler (QSamplerV2) for 3D diffusion training. Start with False for inpainting.
+  use_structured_q_sampler: False
+  use_cfg_sampler_for_gen: True
+
+  # Loss weights
+  weights:
+    simple: 1.0
+    pos_j3d: 1.0
+    cr_j3d: 5.0
+    jointr_j3d: 5.0
+    transl_c: 1.0
+    fk_j3d: 10.0
+    cr_verts: 5.0
+    verts2d: 5.0
+    joint_bone_consistency: 0.0
+    proj_direct: 1.0
+    static_conf_bce: 1.0
+
+  loss_schedule:
+    proj_direct:
+      start_epoch: 1
+      start_weight: 0.1
+      end_epoch: 200
+      end_weight: 1.0
+
+  static_conf:
+    vel_thr: 0.15

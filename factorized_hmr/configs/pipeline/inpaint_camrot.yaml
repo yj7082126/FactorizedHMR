@@ -1,0 +1,34 @@
+_target_: factorized_hmr.pipeline.genmo_pipeline.InpaintCamrotPipeline
+
+args_denoiser3d: ${network}
+
+args:
+  endecoder_opt: ${endecoder}
+  in_attr: ${oc.select:in_attr,[obs,obs_rays,f_cliffcam,f_imgseq,f_cam_angvel]}
+  use_structured_q_sampler: false
+  use_cfg_sampler_for_gen: false
+
+  weights:
+    simple: 1.0
+    pos_j3d: 1.0
+    bone_j3d: 0.0
+
+    cr_j3d: 5.0
+    jointr_j3d: 5.0
+    transl_c: 1.0
+    cr_verts: 5.0
+    verts2d: 5.0
+    static_conf_bce: 1.0
+    fk_j3d: 10.0
+    proj_direct: 1.0
+    joint_bone_consistency: 0.0
+
+  loss_schedule:
+    proj_direct:
+      start_epoch: 10
+      start_weight: 0.01
+      end_epoch: 200
+      end_weight: 2.0
+
+  static_conf:
+    vel_thr: 0.15

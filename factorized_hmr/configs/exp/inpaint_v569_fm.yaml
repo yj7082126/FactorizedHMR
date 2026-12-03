@@ -1,0 +1,84 @@
+# @package _global_
+defaults:
+  - /diffusion@model_cfg.diffusion: flow_matching
+  - override /data: mocap/inpaint_trainX_testY
+  - override /model: inpaint_full
+  - override /network: inpaint_v569_fm
+  - override /pipeline: inpaint_v569
+  - override /endecoder: v1_inpaint_v569_bedlam_cam
+  - override /optimizer: adamw_2e-4
+  - override /scheduler: epoch_half_200_350
+  - override /train_datasets:
+      - bedlam_inpaint
+      - h36m_inpaint
+      - 3dpw_inpaint
+  - override /test_datasets:
+      - emdb1_inpaint
+      - emdb2_inpaint
+      - 3dpw_inpaint
+  - override /callbacks:
+      - ckpt_saver/every10000s_top100
+      - prog_bar/prog_reporter_ed1
+      - train_speed_timer/base
+      - lr_monitor/pl
+      - metric/metric_emdb1
+      - metric/metric_emdb2
+      - metric/metric_3dpw
+  - _self_
+
+exp_name_base: ${hydra:runtime.choices.exp}
+exp_name_var: ""
+exp_name: ${exp_name_base}_${exp_name_var}
+data_name: inpaint_v569
+
+torso_joint_idx: [0, 1, 2, 5, 8, 11, 12, 13]
+joint_pos_dim: 0
+output_dim: 1707
+
+model_cfg:
+  diffusion:
+    v569_source_noise_std: 0.45
+    v569_center_source_noise: true
+
+in_attr:
+  - f_cliffcam
+  - given_poses
+  - obs_rays
+  - f_imgseq
+  - f_cam_angvel
+  - f_cam_t_vel
+
+pipeline:
+  args:
+    eval_sparse_to_smplx:
+      enabled: true
+      checkpoint: outputs/sparse_to_smplx_v569/sparse_to_smplx_v569_/version_2/checkpoints/s010000.ckpt
+      target_mode: v569
+      fixed_body_joint_idx: ${torso_joint_idx}
+      fix_stage1: true
+      stage1_param_key: smpl_params_c
+      zero_unknown_body_pose: true
+      num_stages: 3
+      hidden_dim: 1024
+      num_layers: 3
+      dropout: 0.0
+      update_scale: 0.05
+      align: true
+      align_body_joint_idx: [11, 14]
+
+pl_trainer:
+  precision: 16-mixed
+  log_every_n_steps: 10
+  gradient_clip_val: 0.5
+  max_epochs: 500
+  check_val_every_n_epoch: 10
+  devices: 4
+  strategy: ddp_find_unused_parameters_true
+
+logger:
+  _target_: pytorch_lightning.loggers.TensorBoardLogger
+  save_dir: ${output_dir}
+  name: ""
+  version: "tb"
+
+use_wandb: false

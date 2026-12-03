@@ -1,0 +1,18 @@
+_target_: factorized_hmr.pipeline.gvhmr_pipeline.Pipeline
+args_denoiser3d: ${network}
+args:
+  endecoder_opt: ${endecoder}
+  normalize_cam_angvel: True
+  in_attr: ${oc.select:in_attr,null}
+  weights:
+    cr_j3d: 500.
+    transl_c: 1.
+    cr_verts: 500.
+    j2d: 1000.
+    verts2d: 1000.
+
+    transl_w: 1.
+    static_conf_bce: 1.
+
+  static_conf:
+    vel_thr: 0.15

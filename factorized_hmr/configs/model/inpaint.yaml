@@ -1,0 +1,34 @@
+_target_: factorized_hmr.body_completion.FlowBodyCompleter
+
+pipeline: ${pipeline}
+optimizer: ${optimizer}
+scheduler: ${scheduler}
+
+model_cfg:
+  # Supports ["inpainting"], ["regression", "inpainting"], and inpainting_full variants.
+  train_modes: ["inpainting"]
+  normalize_cam_angvel: true
+  torso_joint_idx: ${oc.select:torso_joint_idx,null}
+  
+  # Keypoint confidence threshold for obs visible_mask
+  kp2d_conf_thr: 0.5
+
+  # Dimension of given_params: global_orient_r6d(6) + transl(3) + betas(10) = 19
+  given_params_dim: 19
+
+  # Dropout for condition embedders
+  dropout: 0.1
+
+  # Sequence-level condition dropout for CFG robustness during training.
+  condition_dropout:
+    cond_only_drop_prob: 0.0
+
+  # Diffusion inference settings (merged with global model_cfg.diffusion from ddim.yaml)
+  diffusion:
+    test_timestep_respacing: "50"
+    guidance_param: 1.0
+
+  use_smplx21_keypoints: false
+
+  # norm_attr_stats:
+  #   body_pose_r6d: factorized_hmr/utils/body_model/body_pose_r6d_stats.pt
